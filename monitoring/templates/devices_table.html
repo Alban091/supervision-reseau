@@ -27,13 +27,7 @@
             <td>{{ device.last_checked_at|default:"Jamais" }}</td>
             <td>
                 {% for port in device.ports.all %}
-                    {% if port.is_open %}
-                        <span class="badge bg-success">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
-                    {% elif port.is_open is False %}
-                        <span class="badge bg-danger">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
-                    {% else %}
-                        <span class="badge bg-secondary">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
-                    {% endif %}
+                    <span class="badge {% if port.is_open %}bg-success{% elif port.is_open is False %}bg-danger{% else %}bg-secondary{% endif %}">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
                 {% endfor %}
             </td>
         </tr>

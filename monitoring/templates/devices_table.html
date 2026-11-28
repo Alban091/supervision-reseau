@@ -25,9 +25,15 @@
                 {% endif %}
             </td>
             <td>{{ device.last_checked_at|default:"Jamais" }}</td>
-                    <td>
+            <td>
                 {% for port in device.ports.all %}
-                    {{ port.number }}
+                    {% if port.is_open %}
+                        <span class="badge bg-success">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
+                    {% elif port.is_open is False %}
+                        <span class="badge bg-danger">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
+                    {% endif %}
                 {% endfor %}
             </td>
         </tr>

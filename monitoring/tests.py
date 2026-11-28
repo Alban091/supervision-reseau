@@ -3,6 +3,7 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError
+from django.template import response
 from django.test import TestCase
 
 from .models import Device, Port, StatusChange
@@ -103,6 +104,17 @@ class HomeViewTests(TestCase):
         # 2 queries for the session and the user, 2 for the devices and their ports.
         with self.assertNumQueries(4):
             self.client.get("/")
+
+    def test_home_page_shows_port_state(self):
+        device = Device.objects.create(
+            name="srv-web", kind=Device.Kind.SERVER, ip_address="10.10.0.10"
+        )
+        Port.objects.create(device=device, number=80, label="HTTP", is_open=False)
+
+        response = self.client.get("/")
+
+        self.assertContains(response, "80 HTTP")
+        self.assertContains(response, "bg-danger")
 
 
 class AccessControlTests(TestCase):

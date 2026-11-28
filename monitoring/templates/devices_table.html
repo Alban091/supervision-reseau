@@ -25,9 +25,9 @@
                 {% endif %}
             </td>
             <td>{{ device.last_checked_at|default:"Jamais" }}</td>
-                    <td>
+            <td>
                 {% for port in device.ports.all %}
-                    {{ port.number }}
+                    <span class="badge {% if port.is_open %}bg-success{% elif port.is_open is False %}bg-danger{% else %}bg-secondary{% endif %}">{{ port.number }}{% if port.label %} {{ port.label }}{% endif %}</span>
                 {% endfor %}
             </td>
         </tr>

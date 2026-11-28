@@ -29,7 +29,7 @@ Pour tout arrêter : `docker compose down`.
 - `supervisor` : boucle de supervision, qui teste tous les équipements toutes les 3 s (ping et ports TCP) et enregistre leur état
 - `nginx` : reverse proxy sur le port 8080, qui sert aussi les fichiers statiques et les médias
 
-Au démarrage, le conteneur `web` applique les migrations, copie les fichiers statiques et crée le compte admin s'il n'existe pas.
+Au démarrage, le conteneur `web` applique les migrations, copie les fichiers statiques et crée le compte admin s'il n'existe pas, puis remplit l'inventaire avec le parc de test s'il est vide.
 
 Le parc de test, défini dans `parcTest/docker-compose.yml`, démarre avec le reste sur le réseau `10.10.0.0/24` :
 

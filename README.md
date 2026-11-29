@@ -107,3 +107,4 @@ erDiagram
         datetime created_at
     }
 ```
+Les avatars par défaut viennent de [Bootstrap Icons](https://icons.getbootstrap.com) (licence MIT).

@@ -1,5 +1,7 @@
 import random
 
+from django.utils import timezone
+
 from .models import Device, DeviceMessage
 
 Personality = Device.Personality
@@ -80,3 +82,37 @@ def write_status_message(
     duration = format_duration((now - start).total_seconds()) if start else "un moment"
     text = build_status_message(device.personality, event, duration)
     return DeviceMessage.objects.create(device=device, text=text)
+
+QUESTIONS = {
+    "status": "Comment ça va ?",
+    "last_check": "Quand as-tu été contrôlé pour la dernière fois ?",
+    "latency": "Quelle est ta latence ?",
+    "outages": "Quelles ont été tes dernières pannes ?",
+}
+
+
+def answer_question(device: Device, question: str) -> str:
+    if question == "status":
+        return f"Je suis {device.get_status_display().lower()}."
+
+    if question == "last_check":
+        if device.last_checked_at is None:
+            return "Je n'ai pas encore été contrôlé."
+        time = timezone.localtime(device.last_checked_at).strftime("%H:%M:%S")
+        return f"Mon dernier contrôle date de {time}."
+
+    if question == "latency":
+        if device.last_latency_ms is None:
+            return "Je ne réponds pas au ping en ce moment."
+        return f"Ma latence est de {device.last_latency_ms:.2f} ms."
+
+    if question == "outages":
+        outages = device.status_changes.filter(new_status=Device.Status.OFFLINE)[:3]
+        if not outages:
+            return "Je n'ai jamais été en panne."
+        dates = []
+        for outage in outages:
+            dates.append(timezone.localtime(outage.changed_at).strftime("%d/%m à %H:%M"))
+        return "Mes dernières pannes : " + ", ".join(dates) + "."
+
+    return "Je ne comprends pas la question."

@@ -5,7 +5,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from .models import Device, DeviceMessage, StatusChange
-from .personalities import PHRASES, format_duration, write_status_message
+from .personalities import PHRASES, answer_question, format_duration, write_status_message
 from .probes import ProbeResult
 from .supervision import run_cycle
 
@@ -69,3 +69,25 @@ class StatusMessageTests(TestCase):
             run_cycle()
 
         self.assertEqual(DeviceMessage.objects.filter(device=self.printer).count(), 1)
+
+class AnswerQuestionTests(TestCase):
+    def setUp(self):
+        self.device = Device.objects.create(
+            name="srv-web",
+            kind=Device.Kind.SERVER,
+            ip_address="10.10.0.10",
+            status=Device.Status.ONLINE,
+            last_latency_ms=0.42,
+        )
+
+    def test_answers_use_the_real_data(self):
+        self.assertEqual(answer_question(self.device, "status"), "Je suis en ligne.")
+        self.assertEqual(answer_question(self.device, "latency"), "Ma latence est de 0.42 ms.")
+        self.assertEqual(answer_question(self.device, "outages"), "Je n'ai jamais été en panne.")
+
+    def test_last_outage_is_listed(self):
+        StatusChange.objects.create(
+            device=self.device, old_status=Device.Status.ONLINE, new_status=Device.Status.OFFLINE
+        )
+
+        self.assertIn("Mes dernières pannes", answer_question(self.device, "outages"))

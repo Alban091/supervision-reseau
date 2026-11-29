@@ -1,4 +1,5 @@
 import random
+
 from .models import Device
 
 Personality = Device.Personality

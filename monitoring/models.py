@@ -18,6 +18,7 @@ class Device(models.Model):
     name = models.CharField("nom", max_length=100, unique=True)
     kind = models.CharField("type", max_length=20, choices=Kind.choices)
     ip_address = models.GenericIPAddressField("adresse IP", protocol="IPv4", unique=True)
+    avatar = models.ImageField("avatar", upload_to="avatars/", blank=True)
 
     # The fields below are updated by the supervision loop, not by hand.
     status = models.CharField("état", max_length=20, choices=Status.choices, default=Status.UNKNOWN)

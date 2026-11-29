@@ -16,11 +16,10 @@ class Device(models.Model):
         OFFLINE = "offline", "Hors ligne"
 
     class Personality(models.TextChoices):
-            SERIOUS = "serious", "Sérieux"
-            RELAXED = "relaxed", "Décontracté"
-            GRUMPY = "grumpy", "Râleur"
-            DRAMATIC = "dramatic", "Dramatique"
-
+        SERIOUS = "serious", "Sérieux"
+        RELAXED = "relaxed", "Décontracté"
+        GRUMPY = "grumpy", "Râleur"
+        DRAMATIC = "dramatic", "Dramatique"
 
     name = models.CharField("nom", max_length=100, unique=True)
     kind = models.CharField("type", max_length=20, choices=Kind.choices)
@@ -90,6 +89,7 @@ class StatusChange(models.Model):
 
     def __str__(self):
         return f"{self.device.name} : {self.old_status} -> {self.new_status}"
+
 
 class DeviceMessage(models.Model):
     """A message written by a device, in the tone of its personality."""

@@ -1,7 +1,6 @@
-"""One supervision cycle: probe every device in parallel, then save what changed."""
-
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from .personalities import write_status_message
 
 from django.db import transaction
 from django.utils import timezone
@@ -24,7 +23,6 @@ class DeviceCheck:
 
 
 def next_status(current: str, failures: int, reachable: bool) -> tuple[str, int]:
-    """Return the new status and the new number of consecutive failures after one ping."""
     if reachable:
         return Device.Status.ONLINE, 0
 
@@ -35,7 +33,6 @@ def next_status(current: str, failures: int, reachable: bool) -> tuple[str, int]
 
 
 def probe_device(device: Device) -> DeviceCheck:
-    """Run the network probes of one device. Runs in a thread, so no database access here."""
     check = DeviceCheck(ping=ping(device.ip_address))
     if check.ping.reachable:
         # The ports were prefetched with the device, so this loop makes no query.
@@ -45,8 +42,8 @@ def probe_device(device: Device) -> DeviceCheck:
 
 
 def save_check(device: Device, check: DeviceCheck, now) -> StatusChange | None:
-    """Store the result of one check and return the history entry if the status changed."""
     old_status = device.status
+    old_last_seen_at = device.last_seen_at
     device.status, device.consecutive_failures = next_status(
         device.status, device.consecutive_failures, check.ping.reachable
     )
@@ -74,13 +71,13 @@ def save_check(device: Device, check: DeviceCheck, now) -> StatusChange | None:
 
     if device.status == old_status:
         return None
+    write_status_message(device, old_status, old_last_seen_at, now)
     return StatusChange.objects.create(
         device=device, old_status=old_status, new_status=device.status
     )
 
 
 def run_cycle() -> list[StatusChange]:
-    """Check every device once and return the status changes."""
     devices = list(Device.objects.prefetch_related("ports"))
     if not devices:
         return []

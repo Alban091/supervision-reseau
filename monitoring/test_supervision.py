@@ -43,6 +43,7 @@ class RunCycleTests(TestCase):
         change = StatusChange.objects.get(device=self.device)
         self.assertEqual(change.old_status, Device.Status.UNKNOWN)
         self.assertEqual(change.new_status, Device.Status.ONLINE)
+        self.assertEqual(self.device.last_latency_ms, 0.5)
 
     def test_device_goes_offline_after_two_failed_pings(self, _check_tcp_port):
         with mock.patch("monitoring.supervision.ping", return_value=ANSWER):

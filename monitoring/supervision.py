@@ -51,9 +51,18 @@ def save_check(device: Device, check: DeviceCheck, now) -> StatusChange | None:
         device.status, device.consecutive_failures, check.ping.reachable
     )
     device.last_checked_at = now
+    device.last_latency_ms = check.ping.latency_ms
     if check.ping.reachable:
         device.last_seen_at = now
-    device.save(update_fields=["status", "consecutive_failures", "last_checked_at", "last_seen_at"])
+    device.save(
+        update_fields=[
+            "status",
+            "consecutive_failures",
+            "last_checked_at",
+            "last_seen_at",
+            "last_latency_ms",
+        ]
+    )
 
     ports = list(device.ports.all())
     for port in ports:

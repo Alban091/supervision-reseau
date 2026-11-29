@@ -1,7 +1,6 @@
 from django.contrib import admin
 
-from .models import Device, Port, StatusChange
-
+from .models import Device, DeviceMessage, Port, StatusChange
 
 class PortInline(admin.TabularInline):
     model = Port
@@ -25,6 +24,17 @@ class StatusChangeAdmin(admin.ModelAdmin):
     list_filter = ["new_status", "device"]
     list_select_related = ["device"]
     date_hierarchy = "changed_at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+@admin.register(DeviceMessage)
+class DeviceMessageAdmin(admin.ModelAdmin):
+    list_display = ["created_at", "device", "text"]
+    list_filter = ["device"]
+    list_select_related = ["device"]
 
     def has_add_permission(self, request):
         return False

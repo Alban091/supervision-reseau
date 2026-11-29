@@ -88,3 +88,19 @@ class StatusChange(models.Model):
 
     def __str__(self):
         return f"{self.device.name} : {self.old_status} -> {self.new_status}"
+
+class DeviceMessage(models.Model):
+    """A message written by a device, in the tone of its personality."""
+
+    device = models.ForeignKey(
+        Device, on_delete=models.CASCADE, related_name="messages", verbose_name="équipement"
+    )
+    text = models.TextField("message")
+    created_at = models.DateTimeField("date", auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "message"
+
+    def __str__(self):
+        return f"{self.device.name} : {self.text}"

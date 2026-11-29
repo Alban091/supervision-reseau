@@ -19,6 +19,8 @@ class Device(models.Model):
             SERIOUS = "serious", "Sérieux"
             RELAXED = "relaxed", "Décontracté"
             GRUMPY = "grumpy", "Râleur"
+            DRAMATIC = "dramatic", "Dramatique"
+
 
     name = models.CharField("nom", max_length=100, unique=True)
     kind = models.CharField("type", max_length=20, choices=Kind.choices)

@@ -30,6 +30,8 @@ class StatusChangeAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
 @admin.register(DeviceMessage)
 class DeviceMessageAdmin(admin.ModelAdmin):
     list_display = ["created_at", "device", "text"]

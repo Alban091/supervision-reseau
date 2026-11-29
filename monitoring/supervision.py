@@ -1,11 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from .personalities import write_status_message
 
 from django.db import transaction
 from django.utils import timezone
 
 from .models import Device, Port, StatusChange
+from .personalities import write_status_message
 from .probes import ProbeResult, check_tcp_port, ping
 
 # A device goes offline only after this many failed pings in a row,

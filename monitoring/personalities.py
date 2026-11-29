@@ -1,3 +1,4 @@
+import random
 from .models import Device
 
 Personality = Device.Personality
@@ -44,3 +45,19 @@ PHRASES = {
         ],
     },
 }
+
+
+def format_duration(seconds: float) -> str:
+    seconds = int(seconds)
+    if seconds < 60:
+        return f"{seconds} seconde{'s' if seconds > 1 else ''}"
+    minutes = seconds // 60
+    if minutes < 60:
+        return f"{minutes} minute{'s' if minutes > 1 else ''}"
+    hours = minutes // 60
+    return f"{hours} heure{'s' if hours > 1 else ''}"
+
+
+def build_status_message(personality: str, event: str, duration: str) -> str:
+    sentence = random.choice(PHRASES[personality][event])
+    return sentence.format(duration=duration)

@@ -33,6 +33,7 @@ class Device(models.Model):
     consecutive_failures = models.PositiveSmallIntegerField("échecs consécutifs", default=0)
     last_checked_at = models.DateTimeField("dernier contrôle", null=True, blank=True)
     last_seen_at = models.DateTimeField("dernière réponse", null=True, blank=True)
+    last_latency_ms = models.FloatField("dernière latence (ms)", null=True, blank=True)
 
     class Meta:
         ordering = ["name"]

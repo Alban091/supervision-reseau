@@ -3,6 +3,7 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import IntegrityError
+from django.template import response
 from django.test import TestCase
 
 from .models import Device, Port, StatusChange
@@ -76,6 +77,10 @@ class AdminPagesTests(TestCase):
 
 
 class HomeViewTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="zak", password="test")
+        self.client.force_login(user)
+
     def test_home_page_loads(self):
         response = self.client.get("/")
 
@@ -96,5 +101,24 @@ class HomeViewTests(TestCase):
             )
             Port.objects.create(device=device, number=80)
 
-        with self.assertNumQueries(2):
+        # 2 queries for the session and the user, 2 for the devices and their ports.
+        with self.assertNumQueries(4):
             self.client.get("/")
+
+    def test_home_page_shows_port_state(self):
+        device = Device.objects.create(
+            name="srv-web", kind=Device.Kind.SERVER, ip_address="10.10.0.10"
+        )
+        Port.objects.create(device=device, number=80, label="HTTP", is_open=False)
+
+        response = self.client.get("/")
+
+        self.assertContains(response, "80 HTTP")
+        self.assertContains(response, "bg-danger")
+
+
+class AccessControlTests(TestCase):
+    def test_anonymous_user_redirected(self):
+        response = self.client.get("/")
+
+        self.assertRedirects(response, "/login/?next=/")

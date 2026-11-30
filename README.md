@@ -59,7 +59,7 @@ docker compose exec web python manage.py test
 - [x] Parc de test Docker
 - [x] Modèles et administration
 - [x] Supervision ping et TCP
-- [ ] Tableau de bord en temps réel
+- [x] Tableau de bord en temps réel
 - [ ] Équipements qui parlent (lot 1)
 
 ## Modèle de données

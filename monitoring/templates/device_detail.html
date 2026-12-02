@@ -4,82 +4,11 @@
 <div class="text-end">
     <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">&larr; Retour au tableau de bord</a>
 </div>
-
 {% endblock %}
 {% block content %}
 <h1>{{ device.name }}</h1>
-<dl class="row">
-    <dt class="col-sm-3">Type</dt>
-    <dd class="col-sm-9">{{ device.get_kind_display }}</dd>
 
-    <dt class="col-sm-3">Adresse IP</dt>
-    <dd class="col-sm-9">{{ device.ip_address }}</dd>
-
-    <dt class="col-sm-3">État</dt>
-    <dd class="col-sm-9">{{ device.get_status_display }}</dd>
-
-    <dt class="col-sm-3">Dernier contrôle</dt>
-    <dd class="col-sm-9">{{ device.last_checked_at|default:"Jamais" }}</dd>
-
-    <dt class="col-sm-3">Dernière réponse</dt>
-    <dd class="col-sm-9">{{ device.last_seen_at|default:"Jamais" }}</dd>
-</dl>
-<h2 class="h4 mt-4">Ports</h2>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Port</th>
-            <th>Service</th>
-            <th>État</th>
-            <th>Dernier test</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for port in device.ports.all %}
-        <tr>
-            <td>{{ port.number }}</td>
-            <td>{{ port.label|default:"-" }}</td>
-            <td>
-                {% if port.is_open %}
-                    <span class="badge bg-success">Ouvert</span>
-                {% elif port.is_open is False %}
-                    <span class="badge bg-danger">Fermé</span>
-                {% else %}
-                    <span class="badge bg-secondary">Pas encore testé</span>
-                {% endif %}
-            </td>
-            <td>{{ port.last_checked_at|default:"Jamais" }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4">Aucun port surveillé, cet équipement est seulement testé par ping.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-<h2 class="h4 mt-4">Historique</h2>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Ancien état</th>
-            <th>Nouvel état</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for change in device.status_changes.all|slice:":20" %}
-        <tr>
-            <td>{{ change.changed_at }}</td>
-            <td>{{ change.get_old_status_display }}</td>
-            <td>{{ change.get_new_status_display }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">Aucun changement d'état enregistré.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div hx-get="{% url 'device_status' device.id %}" hx-trigger="every 2s">
+    {% include "device_status.html" %}
+</div>
 {% endblock %}

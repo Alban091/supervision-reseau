@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ device.name }}</h1>
+<dl class="row">
+    <dt class="col-sm-3">Type</dt>
+    <dd class="col-sm-9">{{ device.get_kind_display }}</dd>
+
+    <dt class="col-sm-3">Adresse IP</dt>
+    <dd class="col-sm-9">{{ device.ip_address }}</dd>
+
+    <dt class="col-sm-3">État</dt>
+    <dd class="col-sm-9">{{ device.get_status_display }}</dd>
+
+    <dt class="col-sm-3">Dernier contrôle</dt>
+    <dd class="col-sm-9">{{ device.last_checked_at|default:"Jamais" }}</dd>
+
+    <dt class="col-sm-3">Dernière réponse</dt>
+    <dd class="col-sm-9">{{ device.last_seen_at|default:"Jamais" }}</dd>
+</dl>
+<h2 class="h4 mt-4">Ports</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Port</th>
+            <th>Service</th>
+            <th>État</th>
+            <th>Dernier test</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for port in device.ports.all %}
+        <tr>
+            <td>{{ port.number }}</td>
+            <td>{{ port.label|default:"-" }}</td>
+            <td>
+                {% if port.is_open %}
+                    <span class="badge bg-success">Ouvert</span>
+                {% elif port.is_open is False %}
+                    <span class="badge bg-danger">Fermé</span>
+                {% else %}
+                    <span class="badge bg-secondary">Pas encore testé</span>
+                {% endif %}
+            </td>
+            <td>{{ port.last_checked_at|default:"Jamais" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Aucun port surveillé, cet équipement est seulement testé par ping.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

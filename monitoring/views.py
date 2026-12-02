@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from .models import Device
 
@@ -27,3 +27,10 @@ def devices_table(request):
     """Return only the devices table, reloaded by HTMX every 2 seconds."""
     devices = Device.objects.prefetch_related("ports")
     return render(request, "devices_table.html", {"devices": devices})
+
+
+@login_required
+def device_detail(request, device_id):
+    """Return the details of a single device."""
+    device = get_object_or_404(Device, pk=device_id)
+    return render(request, "device_detail.html", {"device": device})

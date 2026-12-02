@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% block top_button %}
+<div class="text-end">
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">&larr; Retour au tableau de bord</a>
+</div>
+
+{% endblock %}
 {% block content %}
 <h1>{{ device.name }}</h1>
 <dl class="row">

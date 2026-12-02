@@ -3,7 +3,6 @@ from django.db import models
 
 
 class Device(models.Model):
-    """A piece of equipment watched by the supervision loop."""
 
     class Kind(models.TextChoices):
         SERVER = "server", "Serveur"
@@ -29,7 +28,6 @@ class Device(models.Model):
         "personnalité", max_length=20, choices=Personality.choices, default=Personality.SERIOUS
     )
 
-    # The fields below are updated by the supervision loop, not by hand.
     status = models.CharField("état", max_length=20, choices=Status.choices, default=Status.UNKNOWN)
     consecutive_failures = models.PositiveSmallIntegerField("échecs consécutifs", default=0)
     last_checked_at = models.DateTimeField("dernier contrôle", null=True, blank=True)
@@ -45,7 +43,6 @@ class Device(models.Model):
 
 
 class Port(models.Model):
-    """A TCP port to check on a device, for example 80 for a web server or 22 for SSH."""
 
     device = models.ForeignKey(
         Device, on_delete=models.CASCADE, related_name="ports", verbose_name="équipement"
@@ -55,7 +52,6 @@ class Port(models.Model):
     )
     label = models.CharField("service", max_length=50, blank=True)
 
-    # None means the port has not been checked yet.
     is_open = models.BooleanField("ouvert", null=True)
     last_checked_at = models.DateTimeField("dernier contrôle", null=True, blank=True)
 
@@ -70,7 +66,6 @@ class Port(models.Model):
 
 
 class StatusChange(models.Model):
-    """History entry written each time a device changes state."""
 
     device = models.ForeignKey(
         Device,
@@ -92,7 +87,6 @@ class StatusChange(models.Model):
 
 
 class DeviceMessage(models.Model):
-    """A message written by a device, in the tone of its personality."""
 
     device = models.ForeignKey(
         Device, on_delete=models.CASCADE, related_name="messages", verbose_name="équipement"

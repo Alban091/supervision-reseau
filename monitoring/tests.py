@@ -122,3 +122,44 @@ class AccessControlTests(TestCase):
         response = self.client.get("/")
 
         self.assertRedirects(response, "/login/?next=/")
+
+    def test_anonymous_user_cannot_see_device_detail(self):
+        device = Device.objects.create(
+            name="srv-web", kind=Device.Kind.SERVER, ip_address="10.10.0.10"
+        )
+
+        response = self.client.get(f"/device/{device.id}/")
+
+        self.assertRedirects(response, f"/login/?next=/device/{device.id}/")
+
+
+class DeviceDetailViewTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="zak", password="test")
+        self.client.force_login(user)
+        self.device = Device.objects.create(
+            name="srv-web", kind=Device.Kind.SERVER, ip_address="10.10.0.10"
+        )
+
+    def test_detail_page_shows_device(self):
+        Port.objects.create(device=self.device, number=80, label="HTTP", is_open=True)
+
+        response = self.client.get(f"/device/{self.device.id}/")
+
+        self.assertContains(response, "srv-web")
+        self.assertContains(response, "HTTP")
+
+    def test_unknown_device_returns_404(self):
+        response = self.client.get("/device/999/")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_status_shows_history(self):
+        StatusChange.objects.create(
+            device=self.device, old_status=Device.Status.ONLINE, new_status=Device.Status.OFFLINE
+        )
+
+        response = self.client.get(f"/device/{self.device.id}/status/")
+
+        self.assertContains(response, "Hors ligne")
+        self.assertTemplateNotUsed(response, "base.html")

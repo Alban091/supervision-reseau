@@ -1,5 +1,6 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.templatetags.static import static
 
 
 class Device(models.Model):
@@ -40,6 +41,12 @@ class Device(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.ip_address})"
+
+    @property
+    def avatar_url(self):
+        if self.avatar:
+            return self.avatar.url
+        return static(f"avatars/{self.kind}.svg")
 
 
 class Port(models.Model):

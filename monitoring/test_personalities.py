@@ -91,3 +91,9 @@ class AnswerQuestionTests(TestCase):
         )
 
         self.assertIn("Mes dernières pannes", answer_question(self.device, "outages"))
+
+class AvatarTests(SimpleTestCase):
+    def test_default_avatar_depends_on_the_kind(self):
+        device = Device(name="srv-web", kind=Device.Kind.SERVER)
+
+        self.assertEqual(device.avatar_url, "/static/avatars/server.svg")

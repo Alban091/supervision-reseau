@@ -52,4 +52,28 @@
         {% endfor %}
     </tbody>
 </table>
+<h2 class="h4 mt-4">Historique</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Ancien état</th>
+            <th>Nouvel état</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for change in device.status_changes.all|slice:":20" %}
+        <tr>
+            <td>{{ change.changed_at }}</td>
+            <td>{{ change.get_old_status_display }}</td>
+            <td>{{ change.get_new_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Aucun changement d'état enregistré.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

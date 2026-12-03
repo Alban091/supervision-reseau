@@ -1,9 +1,9 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.templatetags.static import static
 
 
 class Device(models.Model):
-    """A piece of equipment watched by the supervision loop."""
 
     class Kind(models.TextChoices):
         SERVER = "server", "Serveur"
@@ -15,15 +15,25 @@ class Device(models.Model):
         ONLINE = "online", "En ligne"
         OFFLINE = "offline", "Hors ligne"
 
+    class Personality(models.TextChoices):
+        SERIOUS = "serious", "Sérieux"
+        RELAXED = "relaxed", "Décontracté"
+        GRUMPY = "grumpy", "Râleur"
+        DRAMATIC = "dramatic", "Dramatique"
+
     name = models.CharField("nom", max_length=100, unique=True)
     kind = models.CharField("type", max_length=20, choices=Kind.choices)
     ip_address = models.GenericIPAddressField("adresse IP", protocol="IPv4", unique=True)
+    avatar = models.ImageField("avatar", upload_to="avatars/", blank=True)
+    personality = models.CharField(
+        "personnalité", max_length=20, choices=Personality.choices, default=Personality.SERIOUS
+    )
 
-    # The fields below are updated by the supervision loop, not by hand.
     status = models.CharField("état", max_length=20, choices=Status.choices, default=Status.UNKNOWN)
     consecutive_failures = models.PositiveSmallIntegerField("échecs consécutifs", default=0)
     last_checked_at = models.DateTimeField("dernier contrôle", null=True, blank=True)
     last_seen_at = models.DateTimeField("dernière réponse", null=True, blank=True)
+    last_latency_ms = models.FloatField("dernière latence (ms)", null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -32,9 +42,14 @@ class Device(models.Model):
     def __str__(self):
         return f"{self.name} ({self.ip_address})"
 
+    @property
+    def avatar_url(self):
+        if self.avatar:
+            return self.avatar.url
+        return static(f"avatars/{self.kind}.svg")
+
 
 class Port(models.Model):
-    """A TCP port to check on a device, for example 80 for a web server or 22 for SSH."""
 
     device = models.ForeignKey(
         Device, on_delete=models.CASCADE, related_name="ports", verbose_name="équipement"
@@ -44,7 +59,6 @@ class Port(models.Model):
     )
     label = models.CharField("service", max_length=50, blank=True)
 
-    # None means the port has not been checked yet.
     is_open = models.BooleanField("ouvert", null=True)
     last_checked_at = models.DateTimeField("dernier contrôle", null=True, blank=True)
 
@@ -59,7 +73,6 @@ class Port(models.Model):
 
 
 class StatusChange(models.Model):
-    """History entry written each time a device changes state."""
 
     device = models.ForeignKey(
         Device,
@@ -78,3 +91,19 @@ class StatusChange(models.Model):
 
     def __str__(self):
         return f"{self.device.name} : {self.old_status} -> {self.new_status}"
+
+
+class DeviceMessage(models.Model):
+
+    device = models.ForeignKey(
+        Device, on_delete=models.CASCADE, related_name="messages", verbose_name="équipement"
+    )
+    text = models.TextField("message")
+    created_at = models.DateTimeField("date", auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "message"
+
+    def __str__(self):
+        return f"{self.device.name} : {self.text}"

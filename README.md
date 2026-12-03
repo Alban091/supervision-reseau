@@ -64,24 +64,29 @@ docker compose exec web python manage.py test
 
 ## Modèle de données
 
-Trois modèles, dans `monitoring/models.py` :
+Quatre modèles, dans `monitoring/models.py` :
 
-- **Device** : un équipement du parc (serveur, PC ou imprimante), avec son nom et son adresse IP. Son état et ses dates de contrôle sont mis à jour par la boucle de supervision.
+- **Device** : un équipement du parc (serveur, PC ou imprimante), avec son nom, son adresse IP, un avatar et une personnalité. Son état, ses dates de contrôle et sa dernière latence sont mis à jour par la boucle de supervision.
 - **Port** : un port TCP à tester sur un équipement, par exemple 80 pour un serveur web, 22 pour SSH ou 9100 pour une imprimante.
 - **StatusChange** : l'historique, avec une ligne à chaque changement d'état d'un équipement.
+- **DeviceMessage** : les messages écrits par un équipement quand il tombe ou revient, dans le ton de sa personnalité.
 
 ```mermaid
 erDiagram
     Device ||--o{ Port : "a des ports"
     Device ||--o{ StatusChange : "a un historique"
+    Device ||--o{ DeviceMessage : "écrit des messages"
     Device {
         string name "unique"
         string kind "serveur, PC, imprimante"
         string ip_address "unique"
+        string avatar "image, facultative"
+        string personality "sérieux, décontracté, râleur, dramatique"
         string status "inconnu, en ligne, hors ligne"
         int consecutive_failures
         datetime last_checked_at
         datetime last_seen_at
+        float last_latency_ms "vide = pas de réponse au ping"
     }
     Port {
         int device_id FK
@@ -96,4 +101,10 @@ erDiagram
         string new_status
         datetime changed_at
     }
+    DeviceMessage {
+        int device_id FK
+        string text
+        datetime created_at
+    }
 ```
+Les avatars par défaut viennent de [Bootstrap Icons](https://icons.getbootstrap.com) (licence MIT).

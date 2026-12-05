@@ -19,7 +19,14 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from monitoring.views import device_detail, device_status, devices_table, health, home
+from monitoring.views import (
+    device_answer,
+    device_detail,
+    device_status,
+    devices_table,
+    health,
+    home,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -30,4 +37,5 @@ urlpatterns = [
     path("device/<int:device_id>/status/", device_status, name="device_status"),
     path("login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("device/<int:device_id>/ask/<str:question>/", device_answer, name="device_answer"),
 ]

@@ -74,14 +74,14 @@ def write_status_message(
         start = last_seen_at
     elif device.status == Device.Status.ONLINE and old_status == Device.Status.OFFLINE:
         event = "online"
-        went_offline = device.status_changes.filter(new_status=Device.Status.OFFLINE).first()
-        start = went_offline.changed_at if went_offline else None
+        start = last_seen_at
     else:
         return None
 
     duration = format_duration((now - start).total_seconds()) if start else "un moment"
     text = build_status_message(device.personality, event, duration)
     return DeviceMessage.objects.create(device=device, text=text)
+
 
 QUESTIONS = {
     "status": "Comment ça va ?",

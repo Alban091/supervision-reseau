@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import Device, DeviceMessage, Port, StatusChange
 
+
 class PortInline(admin.TabularInline):
     model = Port
     extra = 1
@@ -14,7 +15,13 @@ class DeviceAdmin(admin.ModelAdmin):
     list_display = ["name", "kind", "ip_address", "personality", "status", "last_checked_at"]
     list_filter = ["kind", "status", "personality"]
     search_fields = ["name", "ip_address"]
-    readonly_fields = ["status", "consecutive_failures", "last_checked_at", "last_seen_at", "last_latency_ms"]
+    readonly_fields = [
+        "status",
+        "consecutive_failures",
+        "last_checked_at",
+        "last_seen_at",
+        "last_latency_ms",
+    ]
     inlines = [PortInline]
 
 

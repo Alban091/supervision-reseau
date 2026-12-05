@@ -1,3 +1,18 @@
+<h2 class="h4">Messages</h2>
+
+<div class="mb-4">
+    {% for message in device.messages.all|slice:":10" %}
+    <div class="d-flex align-items-start mb-2">
+        <img src="{{ device.avatar_url }}" alt="" width="32" height="32" class="rounded-circle bg-light p-1 me-2">
+        <div class="bg-light rounded p-2">
+            <div>{{ message.text }}</div>
+            <small class="text-muted">{{ message.created_at }}</small>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">{{ device.name }} n'a encore rien dit.</p>
+    {% endfor %}
+</div>
 <dl class="row">
     <dt class="col-sm-3">Type</dt>
     <dd class="col-sm-9">{{ device.get_kind_display }}</dd>

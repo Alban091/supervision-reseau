@@ -6,7 +6,13 @@
 </div>
 {% endblock %}
 {% block content %}
-<h1>{{ device.name }}</h1>
+<div class="d-flex align-items-center mb-4">
+    <img src="{{ device.avatar_url }}" alt="Avatar de {{ device.name }}" width="80" height="80" class="rounded-circle me-3">
+    <div>
+        <h1 class="mb-0">{{ device.name }}</h1>
+        <span class="text-muted">Personnalité : {{ device.get_personality_display }}</span>
+    </div>
+</div>
 
 <div hx-get="{% url 'device_status' device.id %}" hx-trigger="every 2s">
     {% include "device_status.html" %}

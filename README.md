@@ -1,4 +1,5 @@
 # supervision-reseau
+![Tests](https://github.com/Alban091/supervision-reseau/actions/workflows/tests.yml/badge.svg)
 
 Application web de supervision réseau : elle vérifie en continu des serveurs, postes et imprimantes, et affiche leur état en temps réel sur un tableau de bord.
 

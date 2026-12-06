@@ -6,7 +6,7 @@ Projet Python réalisé à Télécom SudParis par Alban ROBERT et Zakari HADJERE
 
 ## Lancer le projet
 
-Prérequis : Docker (Linux ou macOS).
+Prérequis : Docker (Linux, macOS ou Windows avec Docker Desktop).
 
 ```bash
 git clone https://github.com/Alban091/supervision-reseau.git
@@ -60,7 +60,7 @@ docker compose exec web python manage.py test
 - [x] Modèles et administration
 - [x] Supervision ping et TCP
 - [x] Tableau de bord en temps réel
-- [ ] Équipements qui parlent (lot 1)
+- [x] Équipements qui parlent (lot 1)
 
 ## Modèle de données
 

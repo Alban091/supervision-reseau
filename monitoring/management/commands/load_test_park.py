@@ -3,7 +3,7 @@ from django.db import transaction
 
 from monitoring.models import Device, Port
 
-# Devices of the Docker test park (parcTest/docker-compose.yml): name, kind, IP and TCP ports.
+# Devices of the Docker test park (parcTest/docker-compose.yml): name, kind, IP, personality and TCP ports.
 TEST_PARK = [
     ("srv-web", Device.Kind.SERVER, "10.10.0.10", Device.Personality.DRAMATIC, [(80, "HTTP")]),
     ("srv-ssh", Device.Kind.SERVER, "10.10.0.11", Device.Personality.RELAXED, [(22, "SSH")]),
@@ -29,8 +29,10 @@ class Command(BaseCommand):
             return
 
         with transaction.atomic():
-            for name, kind, ip_address, ports in TEST_PARK:
-                device = Device.objects.create(name=name, kind=kind, ip_address=ip_address)
+            for name, kind, ip_address, personality, ports in TEST_PARK:
+                device = Device.objects.create(
+                    name=name, kind=kind, ip_address=ip_address, personality=personality
+                )
                 for number, label in ports:
                     Port.objects.create(device=device, number=number, label=label)
 

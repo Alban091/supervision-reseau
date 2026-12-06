@@ -13,18 +13,18 @@ PHRASES = {
             "Aucune réponse au ping depuis {duration}. Merci de vérifier mon alimentation et mon câble réseau.",
         ],
         "online": [
-            "Connexion rétablie après {duration} d'interruption. Ça fait long tout ça dis-donc.",
+            "Connexion rétablie après {duration} d'interruption. Tout est en ordre maintenant.",
             "Service rétabli. L'interruption a duré {duration}.",
         ],
     },
     Personality.RELAXED: {
         "offline": [
-            "Oups, plus de réseau depuis {duration}. Quelqu'un peut jeter un œil ?",
+            "Oups, plus de réseau depuis {duration}. Ça serait bien de jeter un œil non ?",
             "Petite sieste imprévue depuis {duration}, je reviens vite... enfin j'espère.",
         ],
         "online": [
             "Me revoilà ! {duration} de pause, ça fait du bien.",
-            "Tranquille, je suis de retour après {duration}. On reprend où on en était ?",
+            "Tranquille, je suis de retour après {duration}. Où on en était ?",
         ],
     },
     Personality.GRUMPY: {
@@ -44,7 +44,7 @@ PHRASES = {
         ],
         "online": [
             "Je suis vivant ! Après {duration} dans les ténèbres, je revois enfin le réseau !",
-            "Je reviens de si loin... {duration} hors du monde. Plus jamais ça, je vous en supplie !",
+            "Je reviens de si loin... Après 1000 ans hors du monde ({duration} en vrai). Plus jamais ça, je vous en supplie !",
         ],
     },
 }
@@ -74,14 +74,14 @@ def write_status_message(
         start = last_seen_at
     elif device.status == Device.Status.ONLINE and old_status == Device.Status.OFFLINE:
         event = "online"
-        went_offline = device.status_changes.filter(new_status=Device.Status.OFFLINE).first()
-        start = went_offline.changed_at if went_offline else None
+        start = last_seen_at
     else:
         return None
 
     duration = format_duration((now - start).total_seconds()) if start else "un moment"
     text = build_status_message(device.personality, event, duration)
     return DeviceMessage.objects.create(device=device, text=text)
+
 
 QUESTIONS = {
     "status": "Comment ça va ?",

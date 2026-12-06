@@ -43,14 +43,10 @@ class StatusMessageTests(TestCase):
         self.assertIn(message.text, [s.format(duration="40 secondes") for s in sentences])
 
     def test_back_online_message_gives_the_length_of_the_outage(self):
-        change = StatusChange.objects.create(
-            device=self.printer, old_status=Device.Status.ONLINE, new_status=Device.Status.OFFLINE
-        )
-        StatusChange.objects.filter(pk=change.pk).update(changed_at=self.now)
         self.printer.status = Device.Status.ONLINE
 
         message = write_status_message(
-            self.printer, Device.Status.OFFLINE, None, self.now + timedelta(minutes=2)
+            self.printer, Device.Status.OFFLINE, self.now - timedelta(minutes=2), self.now
         )
 
         sentences = PHRASES[Device.Personality.GRUMPY]["online"]
@@ -69,6 +65,7 @@ class StatusMessageTests(TestCase):
             run_cycle()
 
         self.assertEqual(DeviceMessage.objects.filter(device=self.printer).count(), 1)
+
 
 class AnswerQuestionTests(TestCase):
     def setUp(self):
@@ -91,6 +88,7 @@ class AnswerQuestionTests(TestCase):
         )
 
         self.assertIn("Mes dernières pannes", answer_question(self.device, "outages"))
+
 
 class AvatarTests(SimpleTestCase):
     def test_default_avatar_depends_on_the_kind(self):

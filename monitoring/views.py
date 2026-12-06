@@ -34,7 +34,7 @@ def devices_table(request):
 def device_detail(request, device_id):
     """Return the details of a single device."""
     device = get_object_or_404(Device, pk=device_id)
-    return render(request, "device_detail.html", {"device": device})
+    return render(request, "device_detail.html", {"device": device, "questions": QUESTIONS})
 
 
 @login_required

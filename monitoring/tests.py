@@ -6,7 +6,7 @@ from django.db import IntegrityError
 from django.template import response
 from django.test import TestCase
 
-from .models import Device, Port, StatusChange
+from .models import Device, DeviceMessage, Port, StatusChange
 
 
 class EnsureAdminCommandTests(TestCase):
@@ -163,3 +163,21 @@ class DeviceDetailViewTests(TestCase):
 
         self.assertContains(response, "Hors ligne")
         self.assertTemplateNotUsed(response, "base.html")
+
+    def test_status_shows_device_messages(self):
+        DeviceMessage.objects.create(device=self.device, text="Je suis de retour.")
+
+        response = self.client.get(f"/device/{self.device.id}/status/")
+
+        self.assertContains(response, "Je suis de retour.")
+
+    def test_device_answers_a_question(self):
+        response = self.client.get(f"/device/{self.device.id}/ask/status/")
+
+        self.assertContains(response, "Je suis inconnu.")
+        self.assertTemplateNotUsed(response, "base.html")
+
+    def test_unknown_question_returns_404(self):
+        response = self.client.get(f"/device/{self.device.id}/ask/nimportequoi/")
+
+        self.assertEqual(response.status_code, 404)

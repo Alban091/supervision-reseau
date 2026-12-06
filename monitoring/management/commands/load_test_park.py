@@ -5,10 +5,16 @@ from monitoring.models import Device, Port
 
 # Devices of the Docker test park (parcTest/docker-compose.yml): name, kind, IP and TCP ports.
 TEST_PARK = [
-    ("srv-web", Device.Kind.SERVER, "10.10.0.10", [(80, "HTTP")]),
-    ("srv-ssh", Device.Kind.SERVER, "10.10.0.11", [(22, "SSH")]),
-    ("pc-01", Device.Kind.PC, "10.10.0.12", []),
-    ("printer-01", Device.Kind.PRINTER, "10.10.0.13", [(9100, "Impression")]),
+    ("srv-web", Device.Kind.SERVER, "10.10.0.10", Device.Personality.DRAMATIC, [(80, "HTTP")]),
+    ("srv-ssh", Device.Kind.SERVER, "10.10.0.11", Device.Personality.RELAXED, [(22, "SSH")]),
+    ("pc-01", Device.Kind.PC, "10.10.0.12", Device.Personality.SERIOUS, []),
+    (
+        "printer-01",
+        Device.Kind.PRINTER,
+        "10.10.0.13",
+        Device.Personality.GRUMPY,
+        [(9100, "Impression")],
+    ),
 ]
 
 

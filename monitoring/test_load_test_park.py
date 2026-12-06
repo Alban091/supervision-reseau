@@ -27,3 +27,11 @@ class LoadTestParkCommandTests(TestCase):
         call_command("load_test_park", stdout=StringIO())
 
         self.assertEqual(list(Device.objects.values_list("name", flat=True)), ["my-server"])
+
+    def test_devices_get_different_personalities(self):
+        call_command("load_test_park", stdout=StringIO())
+
+        self.assertEqual(
+            Device.objects.get(name="printer-01").personality, Device.Personality.GRUMPY
+        )
+        self.assertEqual(Device.objects.values("personality").distinct().count(), 4)

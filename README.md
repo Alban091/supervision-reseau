@@ -71,6 +71,8 @@ Quatre modèles, dans `monitoring/models.py` :
 - **StatusChange** : l'historique, avec une ligne à chaque changement d'état d'un équipement.
 - **DeviceMessage** : les messages écrits par un équipement quand il tombe ou revient, dans le ton de sa personnalité.
 
+![Graphe des modèles](docs/models.png)
+
 ```mermaid
 erDiagram
     Device ||--o{ Port : "a des ports"

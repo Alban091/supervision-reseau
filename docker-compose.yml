@@ -1,8 +1,6 @@
-# The test park (srv-web, srv-ssh, pc-01, printer-01) starts with the application.
 include:
   - parcTest/docker-compose.yml
 
-# Settings shared by the web application and the supervision loop.
 x-django-env: &django-env
   DJANGO_SECRET_KEY: dev-secret-key-change-me
   DJANGO_DEBUG: "0"
@@ -23,7 +21,6 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      # -h localhost checks the real TCP server, not the temporary one used during the first initialisation.
       test: ["CMD-SHELL", "pg_isready -h localhost -U supervision -d supervision"]
       interval: 5s
       timeout: 3s
@@ -50,10 +47,8 @@ services:
     build: .
     restart: unless-stopped
     environment: *django-env
-    # The web container already runs the migrations, so this one only starts the loop.
     entrypoint: []
     command: ["python", "manage.py", "supervise"]
-    # On the default network to reach the database, and on the park network to reach the devices.
     networks:
       - default
       - testParc_net

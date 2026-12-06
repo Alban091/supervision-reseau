@@ -18,7 +18,6 @@ MAX_PARALLEL_CHECKS = 20
 @dataclass
 class DeviceCheck:
     ping: ProbeResult
-    # Result of each port check, by port id.
     ports: dict[int, ProbeResult] = field(default_factory=dict)
 
 
@@ -35,7 +34,6 @@ def next_status(current: str, failures: int, reachable: bool) -> tuple[str, int]
 def probe_device(device: Device) -> DeviceCheck:
     check = DeviceCheck(ping=ping(device.ip_address))
     if check.ping.reachable:
-        # The ports were prefetched with the device, so this loop makes no query.
         for port in device.ports.all():
             check.ports[port.id] = check_tcp_port(device.ip_address, port.number)
     return check
@@ -63,7 +61,6 @@ def save_check(device: Device, check: DeviceCheck, now) -> StatusChange | None:
 
     ports = list(device.ports.all())
     for port in ports:
-        # A port of a device that does not answer the ping is considered closed.
         result = check.ports.get(port.id)
         port.is_open = result.reachable if result else False
         port.last_checked_at = now
@@ -82,7 +79,7 @@ def run_cycle() -> list[StatusChange]:
     if not devices:
         return []
 
-    # The probes wait for the network, so they run in parallel threads.
+
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL_CHECKS) as pool:
         checks = list(pool.map(probe_device, devices))
 

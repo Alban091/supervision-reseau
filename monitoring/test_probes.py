@@ -47,7 +47,6 @@ class TcpPortTests(SimpleTestCase):
         with socket.socket() as server:
             server.bind(("127.0.0.1", 0))
             port = server.getsockname()[1]
-        # The socket is closed here, so nothing listens on this port anymore.
 
         result = check_tcp_port("127.0.0.1", port)
 

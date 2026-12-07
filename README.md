@@ -23,6 +23,12 @@ Pour tout arrêter : `docker compose down`.
 
 `admin` / `projetinfo1A`, créé automatiquement au premier lancement.
 
+## Utilisation
+
+1. Se connecter sur http://localhost:8080 avec le compte admin.
+2. Le tableau de bord affiche chaque équipement, son état, l'heure du dernier contrôle et ses ports (vert : ouvert, rouge : fermé). Il se met à jour toutes les 2 secondes, sans recharger la page.
+3. Cliquer sur un équipement pour ouvrir sa page : ses messages, ses ports, son historique, et des boutons pour lui poser une question (état, dernier contrôle, latence, dernières pannes).
+
 ## Architecture
 
 - `db` : base PostgreSQL 16
@@ -41,11 +47,20 @@ Le parc de test, défini dans `parcTest/docker-compose.yml`, démarre avec le re
 | pc-01 | 10.10.0.12 | aucun |
 | printer-01 | 10.10.0.13 | impression (9100) |
 
-Un équipement passe hors ligne après 2 pings ratés de suite. Pour simuler une panne :
+## Simuler des pannes
+
+Panne complète d'un équipement : il passe hors ligne après 2 pings ratés de suite, puis revient dès qu'il répond.
 
 ```bash
-docker stop pc-01
-docker start pc-01
+docker compose stop printer-01
+docker compose start printer-01
+```
+
+Panne d'un service seul : la machine reste en ligne, mais son port 80 passe en rouge.
+
+```bash
+docker compose exec srv-web nginx -s stop
+docker compose exec srv-web nginx
 ```
 
 ## Tests
@@ -62,6 +77,7 @@ docker compose exec web python manage.py test
 - [x] Supervision ping et TCP
 - [x] Tableau de bord en temps réel
 - [x] Équipements qui parlent (lot 1)
+- [ ] État « dégradé » quand un service est arrêté (lot 2)
 
 ## Modèle de données
 
@@ -74,40 +90,4 @@ Quatre modèles, dans `monitoring/models.py` :
 
 ![Graphe des modèles](docs/models.png)
 
-```mermaid
-erDiagram
-    Device ||--o{ Port : "a des ports"
-    Device ||--o{ StatusChange : "a un historique"
-    Device ||--o{ DeviceMessage : "écrit des messages"
-    Device {
-        string name "unique"
-        string kind "serveur, PC, imprimante"
-        string ip_address "unique"
-        string avatar "image, facultative"
-        string personality "sérieux, décontracté, râleur, dramatique"
-        string status "inconnu, en ligne, hors ligne"
-        int consecutive_failures
-        datetime last_checked_at
-        datetime last_seen_at
-        float last_latency_ms "vide = pas de réponse au ping"
-    }
-    Port {
-        int device_id FK
-        int number "1 à 65535, unique par équipement"
-        string label "HTTP, SSH..."
-        bool is_open "vide = pas encore testé"
-        datetime last_checked_at
-    }
-    StatusChange {
-        int device_id FK
-        string old_status
-        string new_status
-        datetime changed_at
-    }
-    DeviceMessage {
-        int device_id FK
-        string text
-        datetime created_at
-    }
-```
 Les avatars par défaut viennent de [Bootstrap Icons](https://icons.getbootstrap.com) (licence MIT).

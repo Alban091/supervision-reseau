@@ -79,7 +79,6 @@ def run_cycle() -> list[StatusChange]:
     if not devices:
         return []
 
-
     with ThreadPoolExecutor(max_workers=MAX_PARALLEL_CHECKS) as pool:
         checks = list(pool.map(probe_device, devices))
 

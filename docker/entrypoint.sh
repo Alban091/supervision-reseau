@@ -1,5 +1,4 @@
 #!/bin/sh
-# Prepare the application, then start the command given by the Dockerfile (gunicorn).
 set -e
 
 python manage.py migrate --noinput

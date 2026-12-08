@@ -101,7 +101,6 @@ class HomeViewTests(TestCase):
             )
             Port.objects.create(device=device, number=80)
 
-        # 2 queries for the session and the user, 2 for the devices and their ports.
         with self.assertNumQueries(4):
             self.client.get("/")
 

@@ -23,8 +23,6 @@ class Command(BaseCommand):
         while True:
             started = time.monotonic()
             self.run_one_cycle()
-            # Closes the database connection if it is broken, for example after a restart
-            # of the database. A new one is opened at the next cycle.
             close_old_connections()
             elapsed = time.monotonic() - started
             time.sleep(max(0, CHECK_INTERVAL_SECONDS - elapsed))
@@ -33,7 +31,6 @@ class Command(BaseCommand):
         try:
             changes = run_cycle()
         except Exception as error:
-            # One failed cycle must not stop the supervision.
             self.stderr.write(f"Cycle failed: {error}")
             return
         for change in changes:
